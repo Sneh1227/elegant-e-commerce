@@ -1,4 +1,6 @@
 "use client";
+import { login } from "@/lib/supabase/auth";
+import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 import {
   Card,
@@ -45,6 +47,26 @@ export default function Signin({
   const [checked, setChecked] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    try {
+      const data = await login(email, password);
+
+      console.log("Logged in user:", data.user);
+
+      router.push("/");
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed.");
+    }
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh]">
@@ -83,13 +105,15 @@ export default function Signin({
                 </DialogDescription>
               </DialogHeader>
 
-              <Form>
+              <Form onSubmit={handleLogin}>
                 <FieldGroup>
                   <Field>
                     <Input
                       type="text"
                       id="name"
                       placeholder="Your username or email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       required
                     />
                   </Field>
@@ -101,6 +125,8 @@ export default function Signin({
                         type={showPassword ? "text" : "password"}
                         id="pass"
                         placeholder="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                         className="pr-12"
                       />
 
