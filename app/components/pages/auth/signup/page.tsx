@@ -82,6 +82,14 @@ export default function Signup({
     return "";
   };
 
+  const clearInputs = () => {
+    setName("");
+    setEmail("");
+    setUsername("");
+    setPassword("");
+    setChecked(false);
+  };
+
   // Signup handler
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -108,6 +116,7 @@ export default function Signup({
 
       if (data.session) {
         setSuccess("Account created successfully!");
+        clearInputs();
       } else {
         setSuccess("Please check your email to verify your account.");
       }
@@ -119,7 +128,15 @@ export default function Signup({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        onOpenChange(value);
+        if (!value) {
+          clearInputs();
+        }
+      }}
+    >
       <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Image Section */}
@@ -149,7 +166,9 @@ export default function Signup({
                   Already have an account?{" "}
                   <Button
                     type="button"
-                    onClick={onSwitchToSignin}
+                    onClick={() => {
+                      (clearInputs(), onSwitchToSignin());
+                    }}
                     className="bg-transparent p-0 hover:bg-transparent text-green-500 font-medium"
                   >
                     Sign in

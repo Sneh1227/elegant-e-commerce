@@ -44,6 +44,10 @@ export default function Signin({
 
   const router = useRouter();
 
+  const clearInputs = () => {
+    setEmail("");
+    setPassword("");
+  };
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -51,15 +55,24 @@ export default function Signin({
       const data = await login(email, password);
 
       // console.log("Logged in user:", data.user);
-
-      router.push("/");
-      router.refresh();
+      clearInputs();
+      if (data) {
+        onOpenChange(false);
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed.");
     }
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        onOpenChange(value);
+        if (!value) {
+          clearInputs();
+        }
+      }}
+    >
       <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh]">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Image Section */}
@@ -88,7 +101,9 @@ export default function Signin({
                   Don't have an account ?{" "}
                   <Button
                     type="button"
-                    onClick={onSwitchToSignup}
+                    onClick={() => {
+                      (clearInputs(), onSwitchToSignup());
+                    }}
                     className="bg-transparent p-0 hover:bg-transparent text-green-500 font-medium"
                   >
                     Sign up
