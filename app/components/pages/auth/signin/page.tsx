@@ -44,12 +44,29 @@ export default function Signin({
 
   const router = useRouter();
 
+  const validateForm = () => {
+    if (email.trim().length < 2) {
+      return "Please enter E-mail";
+    }
+    if (password.trim().length < 8) {
+    }
+  };
+
   const clearInputs = () => {
     setEmail("");
     setPassword("");
+    setError("");
+    setChecked(false);
   };
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    setError("");
+    const validateError = validateForm();
+    if (validateError) {
+      setError(validateError);
+      return;
+    }
 
     try {
       const data = await login(email, password);
@@ -169,7 +186,12 @@ export default function Signin({
                     </div>
                   </div>
                 </FieldGroup>
-                <Button type="submit" className="w-full mt-8">
+                {error && (
+                  <p className="text-sm text-red-500 mt-2" role="alert">
+                    {error}
+                  </p>
+                )}
+                <Button type="submit" className="w-full mt-2">
                   Sign in
                 </Button>
               </Form>

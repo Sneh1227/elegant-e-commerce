@@ -87,6 +87,7 @@ export default function Signup({
     setEmail("");
     setUsername("");
     setPassword("");
+    setError("");
     setChecked(false);
   };
 
