@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {
   HeartIcon,
+  LoaderIcon,
   LogInIcon,
   SearchIcon,
   ShoppingBagIcon,
@@ -21,8 +22,12 @@ export default function Header() {
 
   const handleLogout = async () => {
     try {
-      await logout();
-      console.log("Logged out successfully");
+      if (user) {
+        await logout();
+        console.log("Logged out successfully");
+      } else {
+        console.log("User is already logged out");
+      }
     } catch (error) {
       console.error("Logout failed:", error);
     }
@@ -50,7 +55,7 @@ export default function Header() {
           <SearchIcon />
         </Button>
         {loading ? (
-          <UserCircle className="h-6 w-6 opacity-40" />
+          <LoaderIcon className="h-6 w-6 opacity-40" />
         ) : user ? (
           <button>
             <UserCircle className="h-6 w-6" />

@@ -188,6 +188,7 @@ export default function Signup({
                       setName(e.target.value);
                       setError("");
                     }}
+                    maxLength={50}
                     required
                   />
                 </Field>
@@ -202,6 +203,7 @@ export default function Signup({
                       setUsername(e.target.value);
                       setError("");
                     }}
+                    maxLength={25}
                     required
                   />
                 </Field>
@@ -216,6 +218,7 @@ export default function Signup({
                       setEmail(e.target.value);
                       setError("");
                     }}
+                    maxLength={50}
                     required
                   />
                 </Field>
@@ -232,6 +235,7 @@ export default function Signup({
                         setError("");
                       }}
                       className="pr-12"
+                      maxLength={20}
                       required
                     />
 
@@ -253,35 +257,36 @@ export default function Signup({
                     <p className="font-medium text-gray-600">
                       Password must contain:
                     </p>
-
-                    {[
-                      {
-                        label: "At least 8 characters",
-                        valid: passwordChecks.length,
-                      },
-                      {
-                        label: "One uppercase letter",
-                        valid: passwordChecks.uppercase,
-                      },
-                      {
-                        label: "One lowercase letter",
-                        valid: passwordChecks.lowercase,
-                      },
-                      { label: "One number", valid: passwordChecks.number },
-                      {
-                        label: "One special character",
-                        valid: passwordChecks.special,
-                      },
-                    ].map((item) => (
-                      <p
-                        key={item.label}
-                        className={
-                          item.valid ? "text-green-600" : "text-gray-500"
-                        }
-                      >
-                        {item.valid ? "✓" : "○"} {item.label}
-                      </p>
-                    ))}
+                    <div className="grid grid-cols-2 gap-1">
+                      {[
+                        {
+                          label: "At least 8 characters",
+                          valid: passwordChecks.length,
+                        },
+                        {
+                          label: "One uppercase letter",
+                          valid: passwordChecks.uppercase,
+                        },
+                        {
+                          label: "One lowercase letter",
+                          valid: passwordChecks.lowercase,
+                        },
+                        { label: "One number", valid: passwordChecks.number },
+                        {
+                          label: "One special character",
+                          valid: passwordChecks.special,
+                        },
+                      ].map((item) => (
+                        <p
+                          key={item.label}
+                          className={
+                            item.valid ? "text-green-600" : "text-gray-500"
+                          }
+                        >
+                          {item.valid ? "✓" : "○"} {item.label}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 </Field>
 

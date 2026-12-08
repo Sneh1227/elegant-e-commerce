@@ -137,6 +137,7 @@ export default function Signin({
                       placeholder="Your username or email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      maxLength={50}
                       required
                     />
                   </Field>
@@ -151,6 +152,7 @@ export default function Signin({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
+                        maxLength={50}
                         className="pr-12"
                       />
 
