@@ -3,15 +3,6 @@ import { login } from "@/lib/supabase/auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/app/components/ui/card";
-import {
   Field,
   FieldDescription,
   FieldGroup,
@@ -59,7 +50,7 @@ export default function Signin({
     try {
       const data = await login(email, password);
 
-      console.log("Logged in user:", data.user);
+      // console.log("Logged in user:", data.user);
 
       router.push("/");
       router.refresh();
@@ -127,6 +118,7 @@ export default function Signin({
                         placeholder="Password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        required
                         className="pr-12"
                       />
 
@@ -162,9 +154,10 @@ export default function Signin({
                     </div>
                   </div>
                 </FieldGroup>
+                <Button type="submit" className="w-full mt-8">
+                  Sign in
+                </Button>
               </Form>
-
-              <Button className="w-full">Sign up</Button>
             </div>
           </div>
         </div>
