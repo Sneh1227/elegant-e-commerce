@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import Header from "./components/pages/Header";
 import Footer from "./components/pages/Footer";
+import { AuthProvider } from "@/context/AuthContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -36,9 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-screen flex flex-col px-4 sm:px-8 lg:px-16 xl:px-24 py-5">
-        <Header />
-        <main className="w-full flex-1">{children}</main>
-        <Footer />
+        <AuthProvider>
+          <Header />
+          <main className="w-full flex-1">{children}</main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

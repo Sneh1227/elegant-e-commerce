@@ -2,6 +2,8 @@
 import Link from "next/link";
 import {
   HeartIcon,
+  LoaderIcon,
+  LogInIcon,
   SearchIcon,
   ShoppingBagIcon,
   UserCircle,
@@ -10,10 +12,26 @@ import { Button } from "@base-ui/react";
 import Signup from "./auth/signup/page";
 import Signin from "./auth/signin/page";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [signinOpen, setSigninOpen] = useState(false);
+
+  const { user, loading, logout } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      if (user) {
+        await logout();
+        console.log("Logged out successfully");
+      } else {
+        console.log("User is already logged out");
+      }
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <div className="flex justify-between  items-center">
@@ -36,14 +54,19 @@ export default function Header() {
         <Button>
           <SearchIcon />
         </Button>
-        <Button
-          onClick={() => {
-            setSigninOpen(true);
-          }}
-        >
-          <UserCircle />
-        </Button>
-        <Button>
+        {loading ? (
+          <LoaderIcon className="h-6 w-6 opacity-40" />
+        ) : user ? (
+          <button>
+            <UserCircle className="h-6 w-6" />
+          </button>
+        ) : (
+          <Button onClick={() => setSigninOpen(true)}>
+            <LogInIcon className="h-6 w-6" />
+          </Button>
+        )}
+
+        <Button onClick={handleLogout}>
           <ShoppingBagIcon />
         </Button>
         <Button>

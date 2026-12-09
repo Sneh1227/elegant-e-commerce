@@ -1,14 +1,7 @@
 "use client";
+import { login } from "@/lib/supabase/auth";
+import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/app/components/ui/card";
 import {
   Field,
   FieldDescription,
@@ -45,8 +38,58 @@ export default function Signin({
   const [checked, setChecked] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const router = useRouter();
+
+  const validateForm = () => {
+    if (email.trim().length < 2) {
+      return "Please enter E-mail";
+    }
+    if (password.trim().length < 8) {
+    }
+  };
+
+  const clearInputs = () => {
+    setEmail("");
+    setPassword("");
+    setError("");
+    setChecked(false);
+  };
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setError("");
+    const validateError = validateForm();
+    if (validateError) {
+      setError(validateError);
+      return;
+    }
+
+    try {
+      const data = await login(email, password);
+
+      // console.log("Logged in user:", data.user);
+      clearInputs();
+      if (data) {
+        onOpenChange(false);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed.");
+    }
+  };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        onOpenChange(value);
+        if (!value) {
+          clearInputs();
+        }
+      }}
+    >
       <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh]">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Image Section */}
@@ -75,7 +118,9 @@ export default function Signin({
                   Don't have an account ?{" "}
                   <Button
                     type="button"
-                    onClick={onSwitchToSignup}
+                    onClick={() => {
+                      (clearInputs(), onSwitchToSignup());
+                    }}
                     className="bg-transparent p-0 hover:bg-transparent text-green-500 font-medium"
                   >
                     Sign up
@@ -83,13 +128,16 @@ export default function Signin({
                 </DialogDescription>
               </DialogHeader>
 
-              <Form>
+              <Form onSubmit={handleLogin}>
                 <FieldGroup>
                   <Field>
                     <Input
                       type="text"
                       id="name"
                       placeholder="Your username or email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      maxLength={50}
                       required
                     />
                   </Field>
@@ -101,6 +149,10 @@ export default function Signin({
                         type={showPassword ? "text" : "password"}
                         id="pass"
                         placeholder="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        maxLength={50}
                         className="pr-12"
                       />
 
@@ -136,9 +188,15 @@ export default function Signin({
                     </div>
                   </div>
                 </FieldGroup>
+                {error && (
+                  <p className="text-sm text-red-500 mt-2" role="alert">
+                    {error}
+                  </p>
+                )}
+                <Button type="submit" className="w-full mt-2">
+                  Sign in
+                </Button>
               </Form>
-
-              <Button className="w-full">Sign up</Button>
             </div>
           </div>
         </div>
