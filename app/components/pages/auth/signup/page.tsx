@@ -39,6 +39,14 @@ export default function Signup({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const [errors, setErrors] = useState({
+    name: "",
+    username: "",
+    email: "",
+    password: "",
+    terms: "",
+  });
+
   // Password strength conditions
   const passwordChecks = {
     length: password.length >= 8,
@@ -52,34 +60,45 @@ export default function Signup({
 
   // Form validation
   const validateForm = () => {
-    if (name.trim().length < 2) {
-      return "Name must contain at least 2 characters.";
-    }
+    const newErrors = {
+      name: "",
+      username: "",
+      email: "",
+      password: "",
+      terms: "",
+    };
 
-    if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'-]*$/u.test(name.trim())) {
-      return "Name can contain only letters, spaces, hyphens and apostrophes.";
+    if (name.trim().length < 2) {
+      newErrors.name = "Name must contain at least 2 characters.";
+    } else if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'-]*$/u.test(name.trim())) {
+      newErrors.name =
+        "Name can contain only letters, spaces, hyphens and apostrophes.";
     }
 
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username.trim())) {
-      return "Username must be 3–20 characters and contain only letters, numbers or underscores.";
+      newErrors.username =
+        "Username must be 3–20 characters and contain only letters, numbers or underscores.";
     }
 
     if (
       email.trim().length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
     ) {
-      return "Please enter a valid email address.";
+      newErrors.email = "Please enter a valid email address.";
     }
 
     if (!isStrongPassword) {
-      return "Please create a strong password that meets all the requirements.";
+      newErrors.password =
+        "Please create a strong password that meets all the requirements.";
     }
 
     if (!checked) {
-      return "Please accept the Privacy Policy and Terms of Use.";
+      newErrors.terms = "Please accept the Privacy Policy and Terms of Use.";
     }
 
-    return "";
+    setErrors(newErrors);
+
+    return Object.values(newErrors).every((error) => error === "");
   };
 
   const clearInputs = () => {
@@ -89,6 +108,14 @@ export default function Signup({
     setPassword("");
     setError("");
     setChecked(false);
+
+    setErrors({
+      name: "",
+      username: "",
+      email: "",
+      password: "",
+      terms: "",
+    });
   };
 
   // Signup handler
@@ -98,10 +125,9 @@ export default function Signup({
     setError("");
     setSuccess("");
 
-    const validationError = validateForm();
+    const isValid = validateForm();
 
-    if (validationError) {
-      setError(validationError);
+    if (!isValid) {
       return;
     }
 
@@ -138,10 +164,10 @@ export default function Signup({
         }
       }}
     >
-      <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2">
+      <DialogContent className="lg:max-w-[100vh] p-0 overflow-y-auto max-h-[90vh]">
+        <div className="grid grid-cols-1 md:grid-cols-2 items-stretch">
           {/* Image Section */}
-          <div className="relative h-48 md:h-[580px]">
+          <div className="relative min-h-48 md:h-full">
             <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10">
               <h2 className="text-2xl font-semibold text-black">3legant.</h2>
             </div>
@@ -151,7 +177,7 @@ export default function Signup({
               alt="auth-image"
               fill
               priority
-              className="object-cover"
+              className="flex object-cover"
             />
           </div>
 
@@ -186,11 +212,14 @@ export default function Signup({
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, name: "" }));
                     }}
                     maxLength={50}
                     required
                   />
+                  {errors.name && (
+                    <p className="text-xs text-red-500">{errors.name}</p>
+                  )}
                 </Field>
 
                 {/* Username */}
@@ -201,11 +230,14 @@ export default function Signup({
                     value={username}
                     onChange={(e) => {
                       setUsername(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, username: "" }));
                     }}
                     maxLength={25}
                     required
                   />
+                  {errors.username && (
+                    <p className="text-xs text-red-500">{errors.username}</p>
+                  )}
                 </Field>
 
                 {/* Email */}
@@ -216,11 +248,14 @@ export default function Signup({
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, email: "" }));
                     }}
                     maxLength={50}
                     required
                   />
+                  {errors.email && (
+                    <p className="text-xs text-red-500">{errors.email}</p>
+                  )}
                 </Field>
 
                 {/* Password */}
@@ -232,7 +267,7 @@ export default function Signup({
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
-                        setError("");
+                        setErrors((prev) => ({ ...prev, password: "" }));
                       }}
                       className="pr-12"
                       maxLength={20}
@@ -251,6 +286,9 @@ export default function Signup({
                       )}
                     </button>
                   </div>
+                  {errors.password && (
+                    <p className="text-xs text-red-500">{errors.password}</p>
+                  )}
 
                   {/* Password requirements */}
                   <div className="mt-2 space-y-1 text-xs">
@@ -297,7 +335,7 @@ export default function Signup({
                     checked={checked}
                     onCheckedChange={(value) => {
                       setChecked(value === true);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, terms: "" }));
                     }}
                   />
 
@@ -312,6 +350,9 @@ export default function Signup({
                     </span>
                   </FieldDescription>
                 </div>
+                {errors.terms && (
+                  <p className="text-xs text-red-500">{errors.terms}</p>
+                )}
               </FieldGroup>
 
               {/* Error and Success Messages */}
