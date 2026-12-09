@@ -3,7 +3,8 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <div className="bg-black h-70 w-full text-white ">
+    <footer className="bg-black w-full text-white mt-auto">
+    <div className="mx-4 sm:mx-8 lg:mx-16 xl:mx-12">
       <div className="m-12">
         <div className="flex justify-between items-center">
           {/* left logo and description */}
@@ -36,7 +37,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="my-12">
-          <hr />
+          <hr className="border-gray-500" />
         </div>
         {/* bottom-part */}
         <div className="flex justify-between items-center">
@@ -74,5 +75,6 @@ export default function Footer() {
         </div>
       </div>
     </div>
+    </footer>
   );
 }
