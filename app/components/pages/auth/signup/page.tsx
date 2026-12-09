@@ -164,10 +164,10 @@ export default function Signup({
         }
       }}
     >
-      <DialogContent className="lg:max-w-[100vh] p-0 overflow-y-auto max-h-[90vh]">
-        <div className="grid grid-cols-1 md:grid-cols-2 items-stretch">
+      <DialogContent className="lg:max-w-[100vh] p-0 overflow-y-auto md:overflow-hidden max-h-[90vh]">
+        <div className="grid grid-cols-1 md:grid-cols-2 md:h-[620px] md:max-h-[90vh]">
           {/* Image Section */}
-          <div className="relative min-h-48 md:h-full">
+          <div className="relative h-48 md:h-full">
             <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10">
               <h2 className="text-2xl font-semibold text-black">3legant.</h2>
             </div>
@@ -177,13 +177,17 @@ export default function Signup({
               alt="auth-image"
               fill
               priority
-              className="flex object-cover"
+              className="object-cover"
             />
           </div>
 
           {/* Form Section */}
-          <form onSubmit={handleSignup} noValidate>
-            <div className="flex flex-col justify-center gap-5 p-6 sm:p-8">
+          <form
+            onSubmit={handleSignup}
+            noValidate
+            className="flex md:h-full md:overflow-y-auto"
+          >
+            <div className="my-auto flex w-full flex-col gap-4 p-6 sm:p-7">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-bold">
                   Sign up
@@ -203,9 +207,9 @@ export default function Signup({
                 </DialogDescription>
               </DialogHeader>
 
-              <FieldGroup>
+              <FieldGroup className="gap-3">
                 {/* Name */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="text"
                     placeholder="Your name"
@@ -218,12 +222,14 @@ export default function Signup({
                     required
                   />
                   {errors.name && (
-                    <p className="text-xs text-red-500">{errors.name}</p>
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.name}
+                    </p>
                   )}
                 </Field>
 
                 {/* Username */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="text"
                     placeholder="Username"
@@ -236,12 +242,14 @@ export default function Signup({
                     required
                   />
                   {errors.username && (
-                    <p className="text-xs text-red-500">{errors.username}</p>
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.username}
+                    </p>
                   )}
                 </Field>
 
                 {/* Email */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="email"
                     placeholder="Email address"
@@ -254,12 +262,14 @@ export default function Signup({
                     required
                   />
                   {errors.email && (
-                    <p className="text-xs text-red-500">{errors.email}</p>
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.email}
+                    </p>
                   )}
                 </Field>
 
                 {/* Password */}
-                <Field>
+                <Field className="gap-1">
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
@@ -287,11 +297,13 @@ export default function Signup({
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-xs text-red-500">{errors.password}</p>
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.password}
+                    </p>
                   )}
 
                   {/* Password requirements */}
-                  <div className="mt-2 space-y-1 text-xs">
+                  <div className="mt-1.5 space-y-1 text-xs">
                     <p className="font-medium text-gray-600">
                       Password must contain:
                     </p>
@@ -329,30 +341,34 @@ export default function Signup({
                 </Field>
 
                 {/* Terms and Conditions */}
-                <div className="flex gap-3 items-start">
-                  <Checkbox
-                    className="border-neutral-500 dark:border-neutral-300"
-                    checked={checked}
-                    onCheckedChange={(value) => {
-                      setChecked(value === true);
-                      setErrors((prev) => ({ ...prev, terms: "" }));
-                    }}
-                  />
+                <Field className="gap-1">
+                  <div className="flex gap-3 items-start">
+                    <Checkbox
+                      className="border-neutral-500 dark:border-neutral-300"
+                      checked={checked}
+                      onCheckedChange={(value) => {
+                        setChecked(value === true);
+                        setErrors((prev) => ({ ...prev, terms: "" }));
+                      }}
+                    />
 
-                  <FieldDescription className="text-xs">
-                    I agree with{" "}
-                    <span className="font-semibold text-black">
-                      Privacy Policy
-                    </span>{" "}
-                    and{" "}
-                    <span className="font-semibold text-black">
-                      Terms of Use
-                    </span>
-                  </FieldDescription>
-                </div>
-                {errors.terms && (
-                  <p className="text-xs text-red-500">{errors.terms}</p>
-                )}
+                    <FieldDescription className="text-xs">
+                      I agree with{" "}
+                      <span className="font-semibold text-black">
+                        Privacy Policy
+                      </span>{" "}
+                      and{" "}
+                      <span className="font-semibold text-black">
+                        Terms of Use
+                      </span>
+                    </FieldDescription>
+                  </div>
+                  {errors.terms && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.terms}
+                    </p>
+                  )}
+                </Field>
               </FieldGroup>
 
               {/* Error and Success Messages */}
