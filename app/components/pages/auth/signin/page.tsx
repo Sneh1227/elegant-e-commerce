@@ -1,6 +1,5 @@
 "use client";
 import { login } from "@/lib/supabase/auth";
-import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 import {
   Field,
@@ -19,10 +18,8 @@ import {
 import { Input } from "@/app/components/ui/input";
 import { Checkbox } from "@/app/components/ui/checkbox";
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { Form } from "@base-ui/react";
 
 type SigninProps = {
   open: boolean;
@@ -42,14 +39,27 @@ export default function Signin({
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const router = useRouter();
+  const [errors, setErrors] = useState({
+    email: "",
+    password: "",
+  });
 
   const validateForm = () => {
-    if (email.trim().length < 2) {
-      return "Please enter E-mail";
+    const newErrors = {
+      email: "",
+      password: "",
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = "Please enter a valid email address.";
     }
-    if (password.trim().length < 8) {
+
+    if (password.trim().length === 0) {
+      newErrors.password = "Please enter a password.";
     }
+
+    setErrors(newErrors);
+
+    return Object.values(newErrors).every((error) => error === "");
   };
 
   const clearInputs = () => {
@@ -57,14 +67,18 @@ export default function Signin({
     setPassword("");
     setError("");
     setChecked(false);
+
+    setErrors({
+      email: "",
+      password: "",
+    });
   };
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     setError("");
-    const validateError = validateForm();
-    if (validateError) {
-      setError(validateError);
+    const isvalid = validateForm();
+    if (!isvalid) {
       return;
     }
 
@@ -75,6 +89,8 @@ export default function Signin({
       clearInputs();
       if (data) {
         onOpenChange(false);
+      } else {
+        setError("Invalid Login Credentials");
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed.");
@@ -128,18 +144,24 @@ export default function Signin({
                 </DialogDescription>
               </DialogHeader>
 
-              <Form onSubmit={handleLogin}>
+              <form onSubmit={handleLogin} noValidate>
                 <FieldGroup>
                   <Field>
                     <Input
                       type="text"
                       id="name"
-                      placeholder="Your username or email"
+                      placeholder="Enter email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setErrors((prev) => ({ ...prev, email: "" }));
+                      }}
                       maxLength={50}
                       required
                     />
+                    {errors.email && (
+                      <p className="text-xs text-red-500">{errors.email}</p>
+                    )}
                   </Field>
 
                   {/* Password Field */}
@@ -150,7 +172,10 @@ export default function Signin({
                         id="pass"
                         placeholder="Password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setErrors((prev) => ({ ...prev, password: "" }));
+                        }}
                         required
                         maxLength={50}
                         className="pr-12"
@@ -168,10 +193,18 @@ export default function Signin({
                         )}
                       </button>
                     </div>
+                    {errors.password && (
+                      <p className="text-xs text-red-500">{errors.password}</p>
+                    )}
                   </Field>
+                  {error && (
+                    <p className="flex justify-center text-xs text-red-500">
+                      {error}
+                    </p>
+                  )}
 
                   {/* Checkbox */}
-                  <div className="flex justify-between items-center mt-2">
+                  <div className="flex justify-between items-center mt-1">
                     <div className="flex gap-3">
                       <Checkbox
                         className="border-neutral-500 dark:border-neutral-300"
@@ -188,15 +221,11 @@ export default function Signin({
                     </div>
                   </div>
                 </FieldGroup>
-                {error && (
-                  <p className="text-sm text-red-500 mt-2" role="alert">
-                    {error}
-                  </p>
-                )}
+
                 <Button type="submit" className="w-full mt-2">
                   Sign in
                 </Button>
-              </Form>
+              </form>
             </div>
           </div>
         </div>

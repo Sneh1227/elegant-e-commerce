@@ -39,6 +39,14 @@ export default function Signup({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const [errors, setErrors] = useState({
+    name: "",
+    username: "",
+    email: "",
+    password: "",
+    terms: "",
+  });
+
   // Password strength conditions
   const passwordChecks = {
     length: password.length >= 8,
@@ -52,34 +60,45 @@ export default function Signup({
 
   // Form validation
   const validateForm = () => {
-    if (name.trim().length < 2) {
-      return "Name must contain at least 2 characters.";
-    }
+    const newErrors = {
+      name: "",
+      username: "",
+      email: "",
+      password: "",
+      terms: "",
+    };
 
-    if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'-]*$/u.test(name.trim())) {
-      return "Name can contain only letters, spaces, hyphens and apostrophes.";
+    if (name.trim().length < 2) {
+      newErrors.name = "Name must contain at least 2 characters.";
+    } else if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'-]*$/u.test(name.trim())) {
+      newErrors.name =
+        "Name can contain only letters, spaces, hyphens and apostrophes.";
     }
 
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(username.trim())) {
-      return "Username must be 3–20 characters and contain only letters, numbers or underscores.";
+      newErrors.username =
+        "Username must be 3–20 characters and contain only letters, numbers or underscores.";
     }
 
     if (
       email.trim().length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
     ) {
-      return "Please enter a valid email address.";
+      newErrors.email = "Please enter a valid email address.";
     }
 
     if (!isStrongPassword) {
-      return "Please create a strong password that meets all the requirements.";
+      newErrors.password =
+        "Please create a strong password that meets all the requirements.";
     }
 
     if (!checked) {
-      return "Please accept the Privacy Policy and Terms of Use.";
+      newErrors.terms = "Please accept the Privacy Policy and Terms of Use.";
     }
 
-    return "";
+    setErrors(newErrors);
+
+    return Object.values(newErrors).every((error) => error === "");
   };
 
   const clearInputs = () => {
@@ -89,6 +108,14 @@ export default function Signup({
     setPassword("");
     setError("");
     setChecked(false);
+
+    setErrors({
+      name: "",
+      username: "",
+      email: "",
+      password: "",
+      terms: "",
+    });
   };
 
   // Signup handler
@@ -98,10 +125,9 @@ export default function Signup({
     setError("");
     setSuccess("");
 
-    const validationError = validateForm();
+    const isValid = validateForm();
 
-    if (validationError) {
-      setError(validationError);
+    if (!isValid) {
       return;
     }
 
@@ -138,10 +164,10 @@ export default function Signup({
         }
       }}
     >
-      <DialogContent className="lg:max-w-[100vh] p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2">
+      <DialogContent className="lg:max-w-[100vh] p-0 overflow-y-auto md:overflow-hidden max-h-[90vh]">
+        <div className="grid grid-cols-1 md:grid-cols-2 md:h-[620px] md:max-h-[90vh]">
           {/* Image Section */}
-          <div className="relative h-48 md:h-[580px]">
+          <div className="relative h-48 md:h-full">
             <div className="absolute top-6 left-1/2 -translate-x-1/2 z-10">
               <h2 className="text-2xl font-semibold text-black">3legant.</h2>
             </div>
@@ -156,8 +182,12 @@ export default function Signup({
           </div>
 
           {/* Form Section */}
-          <form onSubmit={handleSignup} noValidate>
-            <div className="flex flex-col justify-center gap-5 p-6 sm:p-8">
+          <form
+            onSubmit={handleSignup}
+            noValidate
+            className="flex md:h-full md:overflow-y-auto"
+          >
+            <div className="my-auto flex w-full flex-col gap-4 p-6 sm:p-7">
               <DialogHeader>
                 <DialogTitle className="text-3xl font-bold">
                   Sign up
@@ -177,54 +207,69 @@ export default function Signup({
                 </DialogDescription>
               </DialogHeader>
 
-              <FieldGroup>
+              <FieldGroup className="gap-3">
                 {/* Name */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="text"
                     placeholder="Your name"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, name: "" }));
                     }}
                     maxLength={50}
                     required
                   />
+                  {errors.name && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.name}
+                    </p>
+                  )}
                 </Field>
 
                 {/* Username */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="text"
                     placeholder="Username"
                     value={username}
                     onChange={(e) => {
                       setUsername(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, username: "" }));
                     }}
                     maxLength={25}
                     required
                   />
+                  {errors.username && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.username}
+                    </p>
+                  )}
                 </Field>
 
                 {/* Email */}
-                <Field>
+                <Field className="gap-1">
                   <Input
                     type="email"
                     placeholder="Email address"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      setError("");
+                      setErrors((prev) => ({ ...prev, email: "" }));
                     }}
                     maxLength={50}
                     required
                   />
+                  {errors.email && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.email}
+                    </p>
+                  )}
                 </Field>
 
                 {/* Password */}
-                <Field>
+                <Field className="gap-1">
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
@@ -232,7 +277,7 @@ export default function Signup({
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
-                        setError("");
+                        setErrors((prev) => ({ ...prev, password: "" }));
                       }}
                       className="pr-12"
                       maxLength={20}
@@ -251,9 +296,14 @@ export default function Signup({
                       )}
                     </button>
                   </div>
+                  {errors.password && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.password}
+                    </p>
+                  )}
 
                   {/* Password requirements */}
-                  <div className="mt-2 space-y-1 text-xs">
+                  <div className="mt-1.5 space-y-1 text-xs">
                     <p className="font-medium text-gray-600">
                       Password must contain:
                     </p>
@@ -291,27 +341,34 @@ export default function Signup({
                 </Field>
 
                 {/* Terms and Conditions */}
-                <div className="flex gap-3 items-start">
-                  <Checkbox
-                    className="border-neutral-500 dark:border-neutral-300"
-                    checked={checked}
-                    onCheckedChange={(value) => {
-                      setChecked(value === true);
-                      setError("");
-                    }}
-                  />
+                <Field className="gap-1">
+                  <div className="flex gap-3 items-start">
+                    <Checkbox
+                      className="border-neutral-500 dark:border-neutral-300"
+                      checked={checked}
+                      onCheckedChange={(value) => {
+                        setChecked(value === true);
+                        setErrors((prev) => ({ ...prev, terms: "" }));
+                      }}
+                    />
 
-                  <FieldDescription className="text-xs">
-                    I agree with{" "}
-                    <span className="font-semibold text-black">
-                      Privacy Policy
-                    </span>{" "}
-                    and{" "}
-                    <span className="font-semibold text-black">
-                      Terms of Use
-                    </span>
-                  </FieldDescription>
-                </div>
+                    <FieldDescription className="text-xs">
+                      I agree with{" "}
+                      <span className="font-semibold text-black">
+                        Privacy Policy
+                      </span>{" "}
+                      and{" "}
+                      <span className="font-semibold text-black">
+                        Terms of Use
+                      </span>
+                    </FieldDescription>
+                  </div>
+                  {errors.terms && (
+                    <p className="text-xs leading-tight text-red-500">
+                      {errors.terms}
+                    </p>
+                  )}
+                </Field>
               </FieldGroup>
 
               {/* Error and Success Messages */}
