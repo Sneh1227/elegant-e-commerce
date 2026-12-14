@@ -36,10 +36,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
       )}
     >
-      <body className="min-h-screen flex flex-col px-4 sm:px-8 lg:px-16 xl:px-24 py-5">
+      <body className="min-h-screen flex flex-col pt-5">
         <AuthProvider>
-          <Header />
-          <main className="w-full flex-1">{children}</main>
+          <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+            <Header />
+            <main className="w-full">{children}</main>
+          </div>
           <Footer />
         </AuthProvider>
       </body>
