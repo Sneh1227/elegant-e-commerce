@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-screen flex flex-col pt-5">
         <AuthProvider>
-          <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+          <div className="px-4 sm:px-14 lg:px-22 xl:px-30">
             <Header />
             <main className="w-full">{children}</main>
           </div>
