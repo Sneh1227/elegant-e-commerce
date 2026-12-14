@@ -200,7 +200,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ArrowLeft />
+      <ArrowLeft className="w-50px h-50px" />
       <span className="sr-only">Previous slide</span>
     </Button>
   );
