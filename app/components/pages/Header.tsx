@@ -11,28 +11,16 @@ import {
 import { Button } from "@base-ui/react";
 import Signup from "./auth/signup/page";
 import Signin from "./auth/signin/page";
+import CustomerProfile from "./Profile";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [signinOpen, setSigninOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
-  const { user, loading, logout } = useAuth();
-
-  const handleLogout = async () => {
-    try {
-      if (user) {
-        await logout();
-        console.log("Logged out successfully");
-      } else {
-        console.log("User is already logged out");
-      }
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  };
-
+  const { user, loading } = useAuth();
   return (
     <div className="flex justify-between  items-center">
       <div className="font-bold text-3xl">3legant.</div>
@@ -57,7 +45,7 @@ export default function Header() {
         {loading ? (
           <LoaderIcon className="h-6 w-6 opacity-40" />
         ) : user ? (
-          <button>
+          <button onClick={() => setProfileOpen(true)}>
             <UserCircle className="h-6 w-6" />
           </button>
         ) : (
@@ -66,7 +54,7 @@ export default function Header() {
           </Button>
         )}
 
-        <Button onClick={handleLogout}>
+        <Button>
           <ShoppingBagIcon />
         </Button>
         <Button>
@@ -88,6 +76,7 @@ export default function Header() {
             setSignupOpen(true);
           }}
         />
+        <CustomerProfile open={profileOpen} onOpenChange={setProfileOpen} />
       </div>
     </div>
   );

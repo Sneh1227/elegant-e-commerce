@@ -20,6 +20,7 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import Image from "next/image";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { toast } from "@/app/components/ui/toast";
 
 type SigninProps = {
   open: boolean;
@@ -37,6 +38,7 @@ export default function Signin({
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [errors, setErrors] = useState({
@@ -83,17 +85,36 @@ export default function Signin({
     }
 
     try {
-      const data = await login(email, password);
+      setLoading(true);
+      const data = await login(email.trim(), password);
 
-      // console.log("Logged in user:", data.user);
-      clearInputs();
-      if (data) {
+      if (data?.user) {
+        clearInputs();
         onOpenChange(false);
+        toast.add({
+          type: "success",
+          title: "Welcome back!",
+          description: "You have signed in successfully.",
+        });
       } else {
-        setError("Invalid Login Credentials");
+        const message = "Invalid login credentials.";
+        setError(message);
+        toast.add({
+          type: "error",
+          title: "Sign in failed",
+          description: message,
+        });
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed.");
+      const message = err instanceof Error ? err.message : "Login failed.";
+      setError(message);
+      toast.add({
+        type: "error",
+        title: "Sign in failed",
+        description: message,
+      });
+    } finally {
+      setLoading(false);
     }
   };
   return (
@@ -222,8 +243,8 @@ export default function Signin({
                   </div>
                 </FieldGroup>
 
-                <Button type="submit" className="w-full mt-2">
-                  Sign in
+                <Button type="submit" className="w-full mt-2" disabled={loading}>
+                  {loading ? "Signing in..." : "Sign in"}
                 </Button>
               </form>
             </div>
