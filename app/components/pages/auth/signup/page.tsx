@@ -15,6 +15,7 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import Image from "next/image";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { toast } from "@/app/components/ui/toast";
 
 type SignupProps = {
   open: boolean;
@@ -144,11 +145,29 @@ export default function Signup({
       if (data.session) {
         setSuccess("Account created successfully!");
         clearInputs();
+        onOpenChange(false);
+        toast.add({
+          type: "success",
+          title: "Account created!",
+          description: "Welcome to 3legant. Your account is ready.",
+        });
       } else {
         setSuccess("Please check your email to verify your account.");
+        toast.add({
+          type: "success",
+          title: "Account created!",
+          description: "Please check your email to verify your account.",
+        });
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setError(message);
+      toast.add({
+        type: "error",
+        title: "Sign up failed",
+        description: message,
+      });
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Header from "./components/pages/Header";
 import Footer from "./components/pages/Footer";
 import { AuthProvider } from "@/context/AuthContext";
+import { Toaster } from "./components/ui/toast";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="px-4 sm:px-14 lg:px-22 xl:px-30">
             <Header />
             <main className="w-full">{children}</main>
+            <Toaster />
           </div>
           <Footer />
         </AuthProvider>
