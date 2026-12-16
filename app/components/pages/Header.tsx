@@ -22,7 +22,7 @@ export default function Header() {
 
   const { user, loading } = useAuth();
   return (
-    <div className="flex justify-between  items-center">
+    <div className="flex justify-between  items-center mt-2">
       <div className="font-bold text-3xl">3legant.</div>
       <div className="flex gap-10 text-gray-500">
         <Link className=" hover:text-black" href="/">
