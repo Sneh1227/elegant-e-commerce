@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { getCustomerDetails } from "@/app/actions/customer";
 import { useAuth } from "@/context/AuthContext";
-import { toast } from "../ui/toast";
-import { Button } from "@/app/components/ui/button";
+import { toast } from "../../../components/ui/toast";
+import { Button } from "@/components/ui/button";
 import {
   AtSignIcon,
   Loader2Icon,
@@ -19,7 +19,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/app/components/ui/dialog";
+} from "@/components/ui/dialog";
 
 type CustomerType = {
   id: string;

@@ -1,10 +1,10 @@
-import CarouselComponent from "../ui/carousel3";
+import CarouselComponent from "../../../components/ui/carousel3";
 export default function Hero() {
   return (
     <div className="mb-6">
       {/* slider */}
       <div className="w-full mt-2">
-        <CarouselComponent/>
+        <CarouselComponent />
       </div>
       {/* header */}
       <div className="flex mt-2 justify-between items-center">

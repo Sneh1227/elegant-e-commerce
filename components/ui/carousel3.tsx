@@ -10,7 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
   type CarouselApi,
-} from "@/app/components/ui/carousel";
+} from "@/components/ui/carousel";
 
 const images = [
   "/images/hero-section/hero-furniture-1.png",

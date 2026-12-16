@@ -1,21 +1,21 @@
 "use client";
 
 import { signup } from "@/lib/supabase/auth";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/app/components/ui/dialog";
-import { Field, FieldDescription, FieldGroup } from "@/app/components/ui/field";
-import { Input } from "@/app/components/ui/input";
-import { Checkbox } from "@/app/components/ui/checkbox";
+} from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { toast } from "@/app/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 
 type SignupProps = {
   open: boolean;
