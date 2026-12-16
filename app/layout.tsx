@@ -6,6 +6,7 @@ import Header from "./components/pages/Header";
 import Footer from "./components/pages/Footer";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "./components/ui/toast";
+import NotificationBar from "./components/pages/NotificationBar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -37,8 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
       )}
     >
-      <body className="min-h-screen flex flex-col pt-5">
+      <body className="min-h-screen flex flex-col">
         <AuthProvider>
+          <NotificationBar/>
           <div className="px-4 sm:px-14 lg:px-22 xl:px-30">
             <Header />
             <main className="w-full">{children}</main>
