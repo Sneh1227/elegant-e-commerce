@@ -55,17 +55,17 @@ export default function CarouselComponent() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="h-15 w-15" />
-        <CarouselNext className="h-15 w-15" />
-        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 justify-center gap-2">
+        <CarouselPrevious className="left-2 size-8 border-0 bg-white/90 shadow-md hover:bg-white sm:left-4 sm:size-10 md:left-6 md:size-12 lg:left-10 lg:size-14 [&>svg]:size-4 sm:[&>svg]:size-5 md:[&>svg]:size-6" />
+        <CarouselNext className="right-2 size-8 border-0 bg-white/90 shadow-md hover:bg-white sm:right-4 sm:size-10 md:right-6 md:size-12 lg:right-10 lg:size-14 [&>svg]:size-4 sm:[&>svg]:size-5 md:[&>svg]:size-6" />
+        <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 justify-center gap-1.5 sm:bottom-4 sm:gap-2">
           {Array.from({ length: count }).map((_, index) => (
             <button
               key={index}
               type="button"
               className={cn(
-                "h-2.5 w-2.5 rounded-full border border-black/15 shadow-xs transition-all",
+                "h-2 w-2 rounded-full border border-black/15 shadow-xs transition-all sm:h-2.5 sm:w-2.5",
                 index + 1 === current
-                  ? "w-8 bg-white"
+                  ? "w-6 bg-white sm:w-8"
                   : "bg-white/80 hover:bg-white",
               )}
               onClick={() => api?.scrollTo(index)}

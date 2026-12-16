@@ -192,7 +192,7 @@ function CarouselPrevious({
       className={cn(
         "absolute touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? "left-15 top-1/2 -translate-y-1/2 z-10"
+          ? "left-2 top-1/2 z-10 -translate-y-1/2 sm:left-4 md:left-8"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}
@@ -200,7 +200,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ArrowLeft className="w-50px h-50px" />
+      <ArrowLeft />
       <span className="sr-only">Previous slide</span>
     </Button>
   );
@@ -222,7 +222,7 @@ function CarouselNext({
       className={cn(
         "absolute touch-manipulation rounded-full",
         orientation === "horizontal"
-          ? "right-15 top-1/2 -translate-y-1/2 z-10"
+          ? "right-2 top-1/2 z-10 -translate-y-1/2 sm:right-4 md:right-8"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className,
       )}
