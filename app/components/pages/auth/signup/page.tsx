@@ -109,6 +109,7 @@ export default function Signup({
     setPassword("");
     setError("");
     setChecked(false);
+    setSuccess("");
 
     setErrors({
       name: "",
