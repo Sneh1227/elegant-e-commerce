@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   HeartIcon,
   LoaderIcon,
-  LogInIcon,
   MenuIcon,
   SearchIcon,
   ShoppingBagIcon,
@@ -14,7 +13,6 @@ import {
 import { Button } from "@base-ui/react";
 import Signup from "./auth/signup/page";
 import Signin from "./auth/signin/page";
-import CustomerProfile from "./Profile";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -29,7 +27,6 @@ const navLinks = [
 export default function Header() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [signinOpen, setSigninOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const { user, loading } = useAuth();
@@ -42,7 +39,9 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={mobileMenuOpen}
             className="flex size-8 items-center justify-center rounded-md text-neutral-800 transition-colors hover:bg-neutral-100 md:hidden"
           >
@@ -93,23 +92,22 @@ export default function Header() {
               aria-label="Loading account"
             />
           ) : user ? (
-            <button
-              type="button"
-              onClick={() => setProfileOpen(true)}
-              aria-label="Open profile"
+            <Link
+              href="/components/pages/profile"
+              aria-label="Open account"
               className="text-neutral-800 transition-opacity hover:opacity-70"
             >
               <UserCircle className="size-5 sm:size-6" aria-hidden="true" />
-            </button>
+            </Link>
           ) : (
-            <Button
+            <button
               type="button"
               onClick={() => setSigninOpen(true)}
               aria-label="Sign in"
               className="text-neutral-800 transition-opacity hover:opacity-70"
             >
-              <LogInIcon className="size-5 sm:size-6" aria-hidden="true" />
-            </Button>
+              <UserCircle className="size-5 sm:size-6" aria-hidden="true" />
+            </button>
           )}
 
           <Button
@@ -193,7 +191,6 @@ export default function Header() {
           setSignupOpen(true);
         }}
       />
-      <CustomerProfile open={profileOpen} onOpenChange={setProfileOpen} />
     </header>
   );
 }
