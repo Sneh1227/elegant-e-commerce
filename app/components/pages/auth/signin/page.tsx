@@ -1,12 +1,12 @@
 "use client";
 import { login } from "@/lib/supabase/auth";
-import { Button } from "@/app/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from "@/app/components/ui/field";
+} from "@/components/ui/field";
 import {
   Dialog,
   DialogContent,
@@ -14,13 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/app/components/ui/dialog";
-import { Input } from "@/app/components/ui/input";
-import { Checkbox } from "@/app/components/ui/checkbox";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import Image from "next/image";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { toast } from "@/app/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 
 type SigninProps = {
   open: boolean;
@@ -243,7 +243,11 @@ export default function Signin({
                   </div>
                 </FieldGroup>
 
-                <Button type="submit" className="w-full mt-2" disabled={loading}>
+                <Button
+                  type="submit"
+                  className="w-full mt-2"
+                  disabled={loading}
+                >
                   {loading ? "Signing in..." : "Sign in"}
                 </Button>
               </form>
