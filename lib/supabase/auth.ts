@@ -57,3 +57,37 @@ export async function logout() {
         throw error;
     }
 }
+
+// CHANGE PASSWORD
+export async function changePassword(
+    oldPassword: string,
+    newPassword: string
+) {
+    const supabase = createClient();
+
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user || !user.email) {
+        throw new Error("User not authenticated.");
+    }
+
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: oldPassword,
+    });
+
+    if (verifyError) {
+        throw new Error("Old password is incorrect.");
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+    });
+
+    if (updateError) {
+        throw new Error(updateError.message || "Failed to update password.");
+    }
+}

@@ -16,6 +16,12 @@ import Image from "next/image";
 import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "@/components/ui/toast";
+import {
+  getPasswordChecks,
+  isStrongPassword as checkStrongPassword,
+  validateName,
+  validateUsername,
+} from "@/lib/validation/auth";
 
 type SignupProps = {
   open: boolean;
@@ -49,37 +55,19 @@ export default function Signup({
   });
 
   // Password strength conditions
-  const passwordChecks = {
-    length: password.length >= 8,
-    uppercase: /[A-Z]/.test(password),
-    lowercase: /[a-z]/.test(password),
-    number: /[0-9]/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  };
+  const passwordChecks = getPasswordChecks(password);
 
-  const isStrongPassword = Object.values(passwordChecks).every(Boolean);
+  const isStrongPassword = checkStrongPassword(password);
 
   // Form validation
   const validateForm = () => {
     const newErrors = {
-      name: "",
-      username: "",
+      name: validateName(name),
+      username: validateUsername(username),
       email: "",
       password: "",
       terms: "",
     };
-
-    if (name.trim().length < 2) {
-      newErrors.name = "Name must contain at least 2 characters.";
-    } else if (!/^[\p{L}\p{M}][\p{L}\p{M}\s'-]*$/u.test(name.trim())) {
-      newErrors.name =
-        "Name can contain only letters, spaces, hyphens and apostrophes.";
-    }
-
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username.trim())) {
-      newErrors.username =
-        "Username must be 3–20 characters and contain only letters, numbers or underscores.";
-    }
 
     if (
       email.trim().length > 254 ||
