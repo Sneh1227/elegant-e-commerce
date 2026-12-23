@@ -5,11 +5,10 @@ import { LoaderIcon, LockIcon, LogOutIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import Signin from "../auth/signin/page";
 import Signup from "../auth/signup/page";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { isCurrentUserAdmin } from "@/app/actions/admin";
 import {
   Dialog,
   DialogContent,
@@ -43,26 +42,11 @@ export default function Profile() {
     "signin",
   );
   const [activeTab, setActiveTab] = useState<ProfileTab>("account");
-  const [isAdmin, setIsAdmin] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [redirectingAfterLogout, setRedirectingAfterLogout] = useState(false);
 
-  useEffect(() => {
-    if (!user) return;
-    let active = true;
-    isCurrentUserAdmin()
-      .then((admin) => {
-        if (active) setIsAdmin(admin);
-      })
-      .catch(() => {
-        if (active) setIsAdmin(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user]);
-
-  if (loading) {
+  if (loading || redirectingAfterLogout) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <LoaderIcon className="size-8 animate-spin" />
@@ -120,6 +104,8 @@ export default function Profile() {
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
+      setRedirectingAfterLogout(true);
+      sessionStorage.setItem("openSigninAfterLogout", "1");
 
       await logout();
 
@@ -131,6 +117,8 @@ export default function Profile() {
       });
       router.replace("/");
     } catch (error) {
+      setRedirectingAfterLogout(false);
+      sessionStorage.removeItem("openSigninAfterLogout");
       const message =
         error instanceof Error
           ? error.message
@@ -202,15 +190,6 @@ export default function Profile() {
                 </button>
               );
             })}
-
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="border-b-2 border-transparent py-2 text-left text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-900 hover:text-neutral-900 md:w-full"
-              >
-                Admin Panel
-              </Link>
-            )}
 
             <button
               type="button"

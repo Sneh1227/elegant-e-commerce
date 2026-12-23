@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  ArrowLeftIcon,
   LoaderIcon,
   LockIcon,
   PackagePlusIcon,
@@ -29,6 +31,7 @@ type AdminTab = "add" | "catalog";
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
 
   const [checkingRole, setCheckingRole] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -181,6 +184,25 @@ export default function AdminPage() {
 
   return (
     <section className="py-8 sm:py-10">
+      <div className="mb-4">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push("/");
+            }
+          }}
+          className="gap-1.5"
+        >
+          <ArrowLeftIcon className="size-4" aria-hidden="true" />
+          Back
+        </Button>
+      </div>
+
       <div className="mb-8 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
