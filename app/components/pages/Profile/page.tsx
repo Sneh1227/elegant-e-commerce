@@ -5,10 +5,11 @@ import { LoaderIcon, LockIcon, LogOutIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import Signin from "../auth/signin/page";
 import Signup from "../auth/signup/page";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { isCurrentUserAdmin } from "@/app/actions/admin";
 import {
   Dialog,
   DialogContent,
@@ -42,8 +43,24 @@ export default function Profile() {
     "signin",
   );
   const [activeTab, setActiveTab] = useState<ProfileTab>("account");
+  const [isAdmin, setIsAdmin] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    isCurrentUserAdmin()
+      .then((admin) => {
+        if (active) setIsAdmin(admin);
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (loading) {
     return (
@@ -185,6 +202,15 @@ export default function Profile() {
                 </button>
               );
             })}
+
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="border-b-2 border-transparent py-2 text-left text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-900 hover:text-neutral-900 md:w-full"
+              >
+                Admin Panel
+              </Link>
+            )}
 
             <button
               type="button"
