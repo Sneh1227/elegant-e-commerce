@@ -197,7 +197,7 @@ export default function Profile() {
         </aside>
 
         {/* Dynamic Right Content */}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 ml-8 flex-1">
           {activeTab === "account" && <AccountDetails user={user} />}
           {activeTab === "password" && <PasswordSection />}
           {activeTab === "address" && <AddressSection />}

@@ -48,6 +48,7 @@ export default function AccountDetails({ user }: { user: User }) {
     const loadCustomer = async () => {
       try {
         const data = await getCustomerDetails();
+        console.log(data);
         if (active && data) {
           const loaded = {
             name: data.name ?? (user.user_metadata?.name as string) ?? "",
