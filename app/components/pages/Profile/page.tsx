@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
-import { LoaderIcon, LockIcon } from "lucide-react";
+import { LoaderIcon, LockIcon, LogOutIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import Signin from "../auth/signin/page";
 import Signup from "../auth/signup/page";
@@ -9,16 +9,40 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import AccountDetails from "./AccountDetails";
+import AddressSection from "./AddressSection";
+import OrdersSection from "./OrdersSection";
+import PasswordSection from "./PasswordSection";
+import WishlistSection from "./WishlistSection";
+
+type ProfileTab = "account" | "password" | "address" | "orders" | "wishlist";
+
+const tabs: { id: ProfileTab; label: string }[] = [
+  { id: "account", label: "Account" },
+  { id: "password", label: "Password" },
+  { id: "address", label: "Address" },
+  { id: "orders", label: "Orders" },
+  { id: "wishlist", label: "Wishlist" },
+];
 
 export default function Profile() {
   const { user, loading, logout } = useAuth();
-  console.log(user);
   const router = useRouter();
 
   const [authDialog, setAuthDialog] = useState<"signin" | "signup" | null>(
     "signin",
   );
+  const [activeTab, setActiveTab] = useState<ProfileTab>("account");
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   if (loading) {
@@ -82,6 +106,7 @@ export default function Profile() {
 
       await logout();
 
+      setLogoutDialogOpen(false);
       toast.add({
         type: "success",
         title: "Signed out",
@@ -104,37 +129,119 @@ export default function Profile() {
     }
   };
 
+  const displayName =
+    (user.user_metadata?.name as string) ||
+    (user.user_metadata?.username as string) ||
+    user.email ||
+    "My Account";
+
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
   return (
-    <div className="m-4">
-      <div className="mx-4 my-6">
-        <h1 className="flex justify-center text-3xl font-semibold">
+    <section className="py-8 sm:py-12">
+      <div className="mb-8 text-center sm:mb-12">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
           My Account
         </h1>
       </div>
 
-      <div className="flex w-full">
-        <div className="bg-gray-200 p-4 rounded-2xl w-1/6">
-          <div></div>
-          <div className="text-2xl items-center mb-5">{user.user_metadata.name}</div>
-          <div className="flex flex-col gap-5 text-gray-500">
-            <Link href="" className="hover:text-black hover:border-b-2 border-black">Account</Link>
-            <Link href="" className="hover:text-black hover:border-b-2 border-black">Address</Link>
-            <Link href="" className="hover:text-black hover:border-b-2 border-black">Orders</Link>
-            <Link href="" className="hover:text-black hover:border-b-2 border-black">Wishlist</Link>
-            <Link href="" className="hover:text-black hover:border-b-2 border-black">Logout</Link>
+      <div className="flex flex-col gap-8 md:flex-row lg:gap-12">
+        {/* Static Left Sidebar */}
+        <aside className="w-full shrink-0 self-start rounded-2xl bg-[#F3F5F7] p-6 md:w-64 lg:w-72">
+          <div className="mb-6 flex flex-col items-center gap-3 text-center">
+            <div className="flex size-18 items-center justify-center rounded-full bg-neutral-900 text-lg font-semibold text-white">
+              {initials || <UserIcon className="size-7" aria-hidden="true" />}
+            </div>
+            <p className="text-lg font-semibold text-neutral-900">
+              {displayName}
+            </p>
           </div>
-        </div>
 
-        <div className="mx-4 my-8">
-          <h1>Account Details</h1>
-          <form>
-            <FieldGroup></FieldGroup>
-          </form>
-          <button onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? "Logging out..." : "Logout"}
-          </button>
+          <nav
+            aria-label="Account sections"
+            className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:flex-col md:items-stretch md:gap-2"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "border-b-2 py-2 text-left text-sm font-medium transition-colors md:w-full",
+                    isActive
+                      ? "border-neutral-900 font-semibold text-neutral-900"
+                      : "border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-900",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setLogoutDialogOpen(true)}
+              className="border-b-2 border-transparent py-2 text-left text-sm font-medium text-neutral-500 transition-colors hover:border-red-500 hover:text-red-600 md:w-full"
+            >
+              Log Out
+            </button>
+          </nav>
+        </aside>
+
+        {/* Dynamic Right Content */}
+        <div className="min-w-0 ml-8 flex-1">
+          {activeTab === "account" && <AccountDetails user={user} />}
+          {activeTab === "password" && <PasswordSection />}
+          {activeTab === "address" && <AddressSection />}
+          {activeTab === "orders" && <OrdersSection />}
+          {activeTab === "wishlist" && <WishlistSection />}
         </div>
       </div>
-    </div>
+
+      {/* Logout Confirmation Popup */}
+      <Dialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <LogOutIcon className="size-5" aria-hidden="true" />
+            </div>
+            <DialogTitle className="text-lg font-semibold">
+              Log out of your account?
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to log out? You will need to sign in again
+              to access your orders and account details.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="mt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loggingOut}
+              onClick={() => setLogoutDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={loggingOut}
+              onClick={handleLogout}
+            >
+              {loggingOut ? "Logging out..." : "Log out"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }
