@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   HeartIcon,
+  LayoutDashboardIcon,
   LoaderIcon,
   MenuIcon,
   SearchIcon,
@@ -13,8 +15,9 @@ import {
 import { Button } from "@base-ui/react";
 import Signup from "./auth/signup/page";
 import Signin from "./auth/signin/page";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { isCurrentUserAdmin } from "@/app/actions/admin";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -28,8 +31,36 @@ export default function Header() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [signinOpen, setSigninOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const { user, loading } = useAuth();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    isCurrentUserAdmin()
+      .then((admin) => {
+        if (active) setIsAdmin(admin);
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (pathname !== "/" || loading || user) return;
+    if (sessionStorage.getItem("openSigninAfterLogout") === "1") {
+      sessionStorage.removeItem("openSigninAfterLogout");
+      const timer = setTimeout(() => {
+        setSigninOpen(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [pathname, loading, user]);
 
   return (
     <header className="relative py-3 sm:py-4">
@@ -92,13 +123,28 @@ export default function Header() {
               aria-label="Loading account"
             />
           ) : user ? (
-            <Link
-              href="/components/pages/profile"
-              aria-label="Open account"
-              className="text-neutral-800 transition-opacity hover:opacity-70"
-            >
-              <UserCircle className="size-5 sm:size-6" aria-hidden="true" />
-            </Link>
+            <>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  aria-label="Admin Panel"
+                  title="Admin Panel"
+                  className="text-neutral-800 transition-opacity hover:opacity-70"
+                >
+                  <LayoutDashboardIcon
+                    className="size-5 sm:size-6"
+                    aria-hidden="true"
+                  />
+                </Link>
+              )}
+              <Link
+                href="/components/pages/profile"
+                aria-label="Open account"
+                className="text-neutral-800 transition-opacity hover:opacity-70"
+              >
+                <UserCircle className="size-5 sm:size-6" aria-hidden="true" />
+              </Link>
+            </>
           ) : (
             <button
               type="button"

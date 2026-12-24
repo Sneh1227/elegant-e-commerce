@@ -44,8 +44,9 @@ export default function Profile() {
   const [activeTab, setActiveTab] = useState<ProfileTab>("account");
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [redirectingAfterLogout, setRedirectingAfterLogout] = useState(false);
 
-  if (loading) {
+  if (loading || redirectingAfterLogout) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <LoaderIcon className="size-8 animate-spin" />
@@ -103,6 +104,8 @@ export default function Profile() {
   const handleLogout = async () => {
     try {
       setLoggingOut(true);
+      setRedirectingAfterLogout(true);
+      sessionStorage.setItem("openSigninAfterLogout", "1");
 
       await logout();
 
@@ -114,6 +117,8 @@ export default function Profile() {
       });
       router.replace("/");
     } catch (error) {
+      setRedirectingAfterLogout(false);
+      sessionStorage.removeItem("openSigninAfterLogout");
       const message =
         error instanceof Error
           ? error.message
