@@ -7,6 +7,7 @@ import Footer from "./components/pages/Footer";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "../components/ui/toast";
 import NotificationBar from "./components/pages/NotificationBar";
+import NewsLetter from "@/sections/NewsLetter/page";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className="w-full">{children}</main>
             <Toaster />
           </div>
+          <NewsLetter />
           <Footer />
         </AuthProvider>
       </body>
