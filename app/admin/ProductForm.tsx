@@ -34,12 +34,13 @@ import {
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { getProductImageUrl } from "@/lib/supabase/storage";
 import { cn } from "@/lib/utils";
 
 type DraftImage = {
   localId: string;
   file?: File;
-  image_url?: string;
+  storage_path?: string;
   previewUrl: string;
   isObjectUrl: boolean;
 };
@@ -248,19 +249,20 @@ export default function ProductForm({
     const trimmed = target.imageUrlInput.trim();
     if (!trimmed) return;
 
-    if (!/^https?:\/\/.+|^\/.+/.test(trimmed)) {
+    if (!/^https?:\/\/.+|^\/.+|^[^\s]+$/.test(trimmed)) {
       toast.add({
         type: "error",
-        title: "Invalid image URL",
-        description: "Enter a valid http(s) URL or root-relative image path.",
+        title: "Invalid image path or URL",
+        description:
+          "Enter a valid http(s) URL, root-relative path, or storage path.",
       });
       return;
     }
 
     const added: DraftImage = {
       localId: crypto.randomUUID(),
-      image_url: trimmed,
-      previewUrl: trimmed,
+      storage_path: trimmed,
+      previewUrl: getProductImageUrl(trimmed),
       isObjectUrl: false,
     };
 
@@ -430,7 +432,7 @@ export default function ProductForm({
           stock_quantity: Number(v.stock_quantity),
           images: v.images.map((img, index) => ({
             file: img.file,
-            image_url: img.image_url,
+            storage_path: img.storage_path,
             display_order: index,
           })),
         })),
@@ -879,7 +881,7 @@ export default function ProductForm({
                       </label>
                     </div>
 
-                    {/* Optional URL adder */}
+                    {/* Optional storage path or URL adder */}
                     <div className="flex flex-col gap-2 sm:flex-row">
                       <div className="flex h-9 flex-1 items-center gap-2 rounded-lg border border-input bg-white px-2.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
                         <Link2Icon
@@ -887,7 +889,7 @@ export default function ProductForm({
                           aria-hidden="true"
                         />
                         <input
-                          type="url"
+                          type="text"
                           value={variant.imageUrlInput}
                           onChange={(e) =>
                             updateVariantField(
@@ -896,7 +898,7 @@ export default function ProductForm({
                               e.target.value,
                             )
                           }
-                          placeholder="Or paste image URL (https://...)"
+                          placeholder="Or paste storage path or image URL"
                           className="h-full w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                         />
                       </div>
@@ -907,7 +909,7 @@ export default function ProductForm({
                         onClick={() => handleAddImageUrl(variant.localId)}
                         className="h-9 shrink-0"
                       >
-                        Add URL
+                        Add Path / URL
                       </Button>
                     </div>
 

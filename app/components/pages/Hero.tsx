@@ -1,6 +1,9 @@
 import CarouselComponent from "../../../components/ui/carousel3";
+import { getWebsiteAssetUrl } from "@/lib/supabase/storage";
 
 export default function Hero() {
+  const image3 = getWebsiteAssetUrl("hero-section/furniture-.jpg");
+  console.log(image3);
   return (
     <section className="mb-8 sm:mb-10">
       {/* slider */}

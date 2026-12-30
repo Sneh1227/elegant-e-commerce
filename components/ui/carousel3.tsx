@@ -12,10 +12,16 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 
+import { getWebsiteAssetUrl } from "@/lib/supabase/storage";
+
+const image1 = getWebsiteAssetUrl("hero-section/hero-furniture-1.png");
+const image2 = getWebsiteAssetUrl("hero-section/hero-furniture-2.jpg");
+const image3 = getWebsiteAssetUrl("hero-section/furniture-3.jpg");
+
 const images = [
-  "/images/hero-section/hero-furniture-1.png",
-  "/images/hero-section/hero-furniture-2.jpg",
-  "/images/hero-section/furniture-3.jpg",
+  image1,
+  image2,
+  image3
 ];
 
 export default function CarouselComponent() {
@@ -47,6 +53,7 @@ export default function CarouselComponent() {
                   src={src}
                   alt={`Image ${index + 1}`}
                   fill
+                  unoptimized
                   priority={index === 0}
                   sizes="(min-width: 1280px) calc(100vw - 15rem), (min-width: 1024px) calc(100vw - 11rem), (min-width: 640px) calc(100vw - 7rem), calc(100vw - 2rem)"
                   className="object-cover"

@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { Mail, Loader2 } from "lucide-react";
 import { toast } from "@/components/ui/toast";
+import { getWebsiteAssetUrl } from "@/lib/supabase/storage";
+import Image from "next/image";
 
 export default function NewsLetter() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const bg_image = getWebsiteAssetUrl("news-letter/news_BG.png");
 
   const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,9 +72,21 @@ export default function NewsLetter() {
   return (
     <section
       aria-label="Newsletter signup"
-      className="flex w-full items-center justify-center bg-[#F2F4F6] px-4 py-14 sm:px-8 sm:py-16 md:h-88 md:bg-[url('/images/news-letter/news_BG.png')] md:bg-cover md:bg-center md:bg-no-repeat md:py-0 lg:h-96"
+      className="relative flex w-full items-center justify-center overflow-hidden bg-[#F2F4F6] px-4 py-14 sm:px-8 sm:py-16 md:h-88 md:py-0 lg:h-96"
     >
-      <div className="flex w-full max-w-lg flex-col items-center gap-7 text-center sm:gap-9">
+      {/* background image */}
+      <div className="absolute inset-0 hidden md:block">
+        <Image
+          src={bg_image}
+          alt=""
+          fill
+          unoptimized
+          priority
+          className="object-cover object-center"
+          sizes="100vw"
+        />
+      </div>
+      <div className="relative z-10 flex w-full max-w-lg flex-col items-center gap-7 text-center sm:gap-9">
         <div className="flex flex-col items-center gap-2">
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">
             Join Our Newsletter

@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getWebsiteAssetUrl } from "@/lib/supabase/storage";
 
 export default function Footer() {
+  const insta = getWebsiteAssetUrl("footer-section/instagram.png");
+  const facebook = getWebsiteAssetUrl("footer-section/facebook.png");
+  const youtube = getWebsiteAssetUrl("footer-section/youtube.png");
   return (
     <footer className="mt-auto w-full bg-black text-white">
       <div className="px-4 py-12 sm:px-14 lg:px-22 lg:py-16 xl:px-30">
@@ -86,8 +90,9 @@ export default function Footer() {
               className="opacity-85 transition-opacity hover:opacity-100"
             >
               <Image
-                src="/images/footer-section/instagram.png"
+                src={insta}
                 alt="Instagram"
+                unoptimized
                 width={22}
                 height={22}
                 className="size-5 object-contain"
@@ -99,8 +104,9 @@ export default function Footer() {
               className="opacity-85 transition-opacity hover:opacity-100"
             >
               <Image
-                src="/images/footer-section/facebook.png"
+                src={facebook}
                 alt="Facebook"
+                unoptimized
                 width={22}
                 height={22}
                 className="size-5 object-contain"
@@ -112,8 +118,9 @@ export default function Footer() {
               className="opacity-85 transition-opacity hover:opacity-100"
             >
               <Image
-                src="/images/footer-section/youtube.png"
+                src={youtube}
                 alt="YouTube"
+                unoptimized
                 width={22}
                 height={22}
                 className="size-5 object-contain"

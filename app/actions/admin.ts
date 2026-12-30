@@ -1,4 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
+import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/storage";
+
+export { PRODUCT_IMAGES_BUCKET };
 
 export type CategoryRecord = {
   id: string;
@@ -10,7 +13,7 @@ export type CategoryRecord = {
 export type ProductImageRecord = {
   id: string;
   variant_id: string;
-  image_url: string;
+  storage_path: string;
   display_order: number;
   created_at: string;
   updated_at: string;
@@ -48,7 +51,7 @@ export type ProductRecord = {
 
 export type NewVariantImageInput = {
   file?: File;
-  image_url?: string;
+  storage_path?: string;
   display_order: number;
 };
 
@@ -71,8 +74,6 @@ export type NewProductInput = {
   category_id: string;
   variants: NewVariantInput[];
 };
-
-export const PRODUCT_IMAGES_BUCKET = "product-images";
 
 async function requireAdmin() {
   const supabase = createClient();
@@ -174,11 +175,7 @@ async function uploadImageToStorage(
     );
   }
 
-  const { data } = supabase.storage
-    .from(PRODUCT_IMAGES_BUCKET)
-    .getPublicUrl(filePath);
-
-  return data.publicUrl;
+return filePath;
 }
 
 export async function createProductWithVariants(
@@ -192,26 +189,27 @@ export async function createProductWithVariants(
     stock_quantity: number;
     price: number;
     sku: string;
-    images: { image_url: string; display_order: number }[];
+    images: { storage_path: string; display_order: number }[];
   }[] = [];
 
   for (const variant of input.variants) {
-    const resolvedImages: { image_url: string; display_order: number }[] = [];
+    const resolvedImages: { storage_path: string; display_order: number }[] =
+      [];
 
     for (const img of variant.images) {
       if (img.file) {
-        const publicUrl = await uploadImageToStorage(
+        const storagePath = await uploadImageToStorage(
           supabase,
           img.file,
           variant.sku,
         );
         resolvedImages.push({
-          image_url: publicUrl,
+          storage_path: storagePath,
           display_order: img.display_order,
         });
-      } else if (img.image_url?.trim()) {
+      } else if (img.storage_path?.trim()) {
         resolvedImages.push({
-          image_url: img.image_url.trim(),
+          storage_path: img.storage_path.trim(),
           display_order: img.display_order,
         });
       }
@@ -278,7 +276,7 @@ export async function createProductWithVariants(
 
   const imageRows: {
     variant_id: string;
-    image_url: string;
+    storage_path: string;
     display_order: number;
   }[] = [];
 
@@ -289,7 +287,7 @@ export async function createProductWithVariants(
     for (const img of variant.images) {
       imageRows.push({
         variant_id: variantId,
-        image_url: img.image_url,
+        storage_path: img.storage_path,
         display_order: img.display_order,
       });
     }

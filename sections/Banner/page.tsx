@@ -3,8 +3,13 @@
 import { MoveRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { getWebsiteAssetUrl } from "@/lib/supabase/storage";
 
 const Banner = () => {
+  const living_room = getWebsiteAssetUrl("banner-section/livingRoomBanner.png");
+  const bed_room = getWebsiteAssetUrl("banner-section/bedroomBanner.png");
+  const kitchen = getWebsiteAssetUrl("banner-section/kitchenBanner.png");
+
   return (
     <section
       aria-label="Featured Categories"
@@ -13,8 +18,9 @@ const Banner = () => {
       {/* Living Room */}
       <div className="group relative aspect-[548/664] overflow-hidden bg-[#F3F5F7] md:row-span-2 md:aspect-auto md:h-full">
         <Image
-          src="/images/banner-section/livingRoomBanner.png"
+          src={living_room}
           alt="Living Room"
+          unoptimized
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
           className="object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
@@ -37,8 +43,9 @@ const Banner = () => {
       {/* Bedroom */}
       <div className="group relative aspect-[548/319] overflow-hidden bg-[#F3F5F7]">
         <Image
-          src="/images/banner-section/bedroomBanner.png"
+          src={bed_room}
           alt="Bedroom"
+          unoptimized
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
           className="object-cover object-right transition-transform duration-500 group-hover:scale-[1.03]"
@@ -60,8 +67,9 @@ const Banner = () => {
       {/* Kitchen */}
       <div className="group relative aspect-[548/319] overflow-hidden bg-[#F3F5F7]">
         <Image
-          src="/images/banner-section/kitchenBanner.png"
+          src={kitchen}
           alt="Kitchen"
+          unoptimized
           fill
           sizes="(min-width: 768px) 50vw, 100vw"
           className="object-cover object-right transition-transform duration-500 group-hover:scale-[1.03]"

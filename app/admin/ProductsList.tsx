@@ -9,6 +9,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { softDeleteProduct, type ProductRecord } from "@/app/actions/admin";
+import { getProductImageUrl } from "@/lib/supabase/storage";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -117,8 +118,9 @@ export default function ProductsList({
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {filtered.map((item) => {
-            const firstImage =
-              item.product_variants?.[0]?.product_images?.[0]?.image_url;
+            const firstImagePath =
+              item.product_variants?.[0]?.product_images?.[0]?.storage_path;
+            const firstImage = getProductImageUrl(firstImagePath);
             const totalStock = (item.product_variants ?? []).reduce(
               (sum, v) => sum + v.stock_quantity,
               0,
