@@ -137,3 +137,18 @@
     @apply font-sans;
   }
 }
+
+/* Hide scrollbar for Chrome, Safari and Edge */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for Firefox */
+* {
+  scrollbar-width: none;
+}
+
+/* Hide scrollbar for IE and older Edge */
+* {
+  -ms-overflow-style: none;
+}
